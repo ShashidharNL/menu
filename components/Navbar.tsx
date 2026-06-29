@@ -5,7 +5,19 @@ import React from "react";
 import Image from "next/image";
 import logo from "@/public/images/1.jpg";
 
-export default function Navbar({ searchQuery = "", onSearch = () => {}, vegOnly = false, onVegToggle = () => {} }) {
+type NavbarProps = {
+  searchQuery?: string;
+  onSearch?: (query: string) => void;
+  vegOnly?: boolean;
+  onVegToggle?: () => void;
+};
+
+export default function Navbar({
+  searchQuery = "",
+  onSearch = () => {},
+  vegOnly = false,
+  onVegToggle = () => {},
+}: NavbarProps) {
   // vegOnly and onVegToggle are now controlled by the parent (page.tsx)
 
   return (
