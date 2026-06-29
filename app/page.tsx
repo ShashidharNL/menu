@@ -1,65 +1,122 @@
-import Image from "next/image";
+// // app/page.tsx
+// "use client";
+
+// import React from "react";
+// import CustomSidebar from "@/components/ui/CustomSidebar11";
+// import Carusel from "@/components/Carusel";
+// import IntegrationsSection from "@/components/integrations-1";
+// import MenuGrid from "@/components/MenuGrid11";
+// import MenuPage from "@/components/MenuPage";
+// export default function Home() {
+//   // collapsed controls sidebar width: expanded -> w-64 (md:ml-64), collapsed -> w-20 (md:ml-20)
+//   const [collapsed, setCollapsed] = React.useState(false);
+
+//   // if you want to hide sidebar on certain pages, set this to false
+//   const showSidebar = true;
+
+//   // apply left margin only when sidebar is visible so UI doesn't look collapsed when sidebar is absent
+//   const sidebarMarginClass = showSidebar
+//     ? collapsed
+//       ? "md:ml-20"
+//       : "md:ml-64"
+//     : "";
+
+//   return (
+//     <>
+//       {showSidebar && (
+//         <CustomSidebar collapsed={collapsed} setCollapsed={setCollapsed} />
+//       )}
+
+//       <div
+//         className={`min-h-screen transition-all duration-300 ease-in-out ${sidebarMarginClass} ml-0`}
+//       >
+//         <main className="px-6 py-12 max-w-7xl mx-auto">
+//           <Carusel />
+//           <MenuGrid />
+//         </main>
+//       </div>
+//     </>
+//   );
+// }
+
+"use client";
+
+import React from "react";
+import MenuPage from "@/components/MenuPage";
+import Navbar from "@/components/Navbar";
+import CartBar, { type CartItem } from "@/components/CartBar";
+import CartDrawer from "@/components/CartDrawer";
 
 export default function Home() {
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [vegOnly, setVegOnly] = React.useState(false);
+  const [cart, setCart] = React.useState<Record<string, CartItem>>({});
+  const [cartOpen, setCartOpen] = React.useState(false);
+
+  function addToCart(item: Omit<CartItem, "quantity">) {
+    setCart((prev) => {
+      const existing = prev[item.id];
+      return {
+        ...prev,
+        [item.id]: {
+          ...item,
+          quantity: existing ? existing.quantity + 1 : 1,
+        },
+      };
+    });
+  }
+
+  function updateQty(id: string, delta: number) {
+    setCart((prev) => {
+      const existing = prev[id];
+      if (!existing) return prev;
+      const newQty = existing.quantity + delta;
+      if (newQty <= 0) {
+        // Remove from cart
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      }
+      return { ...prev, [id]: { ...existing, quantity: newQty } };
+    });
+  }
+
+  function removeFromCart(id: string) {
+    setCart((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      <Navbar
+        searchQuery={searchQuery}
+        onSearch={setSearchQuery}
+        vegOnly={vegOnly}
+        onVegToggle={() => setVegOnly((v) => !v)}
+      />
+      <MenuPage
+        searchQuery={searchQuery}
+        vegOnly={vegOnly}
+        cart={cart}
+        onAddToCart={addToCart}
+        onUpdateQty={updateQty}
+      />
+
+      {/* Floating cart bar — appears when cart has items */}
+      <CartBar cart={cart} onViewCart={() => setCartOpen(true)} />
+
+      {/* Slide-in cart drawer */}
+      <CartDrawer
+        open={cartOpen}
+        cart={cart}
+        onClose={() => setCartOpen(false)}
+        onUpdateQty={updateQty}
+        onRemove={removeFromCart}
+      />
     </div>
   );
 }
+

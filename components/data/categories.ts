@@ -1,0 +1,37 @@
+export const CATEGORIES = [
+  { id: "starters", title: "Starters" },
+  { id: "soups", title: "Soups" },
+  { id: "breads", title: "Breads" },
+  { id: "indian_main_course", title: "Indian Main Course" },
+  { id: "rice", title: "Rice" },
+  { id: "noodles", title: "Noodles" },
+  { id: "desserts", title: "Beverages and Desserts" },
+  { id: "salads_raitass", title: "Salad & Raitas" },
+  { id: "snacks", title: "Snacks" },
+  { id: "drinks", title: "Drinks" },
+
+  // --- More long categories (as you asked) ---
+  { id: "south_indian", title: "South Indian" },
+  { id: "north_indian", title: "North Indian" },
+  { id: "tandoor", title: "Tandoor Specials" },
+  { id: "chinese", title: "Chinese" },
+  { id: "biryanis", title: "Biryanis" },
+  { id: "pasta", title: "Pasta" },
+  { id: "pizza", title: "Pizza" },
+  { id: "burgers", title: "Burgers & Sandwiches" },
+  { id: "shawarma", title: "Shawarma & Rolls" },
+  { id: "seafood", title: "Seafood Specials" },
+  { id: "breakfast", title: "Breakfast" },
+  { id: "thali", title: "Thali Meals" },
+  { id: "kids_special", title: "Kids Special" },
+  { id: "hot_beverages", title: "Hot Beverages" },
+  { id: "cold_beverages", title: "Cold Beverages" },
+  { id: "mocktails", title: "Mocktails" },
+  { id: "fresh_juices", title: "Fresh Juices" },
+  { id: "ice_creams", title: "Ice Creams" },
+  { id: "pastries", title: "Cakes & Pastries" },
+  { id: "healthy", title: "Healthy & Diet" },
+  { id: "combos", title: "Combos & Meal Deals" },
+] as const;
+
+export type Category = (typeof CATEGORIES)[number];
